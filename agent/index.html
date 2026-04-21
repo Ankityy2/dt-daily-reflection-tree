@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Daily Reflection Tree</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: #05070f !important;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  background: #05070f !important;
+  color: #e8e6e0;
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+#bg-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.card {
+  width: 100%;
+  max-width: 640px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 24px;
+  padding: 2.8rem 2.8rem 2.4rem;
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 40px 80px rgba(0,0,0,0.7);
+  animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) both;
+  will-change: transform;
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #7c9cff, #a78bfa);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  box-shadow: 0 0 20px rgba(124,156,255,0.35);
+}
+.logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  color: #e8e6e0;
+  letter-spacing: 0.03em;
+}
+.reset-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(232,230,224,0.5);
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.reset-btn:hover {
+  border-color: #7c9cff;
+  color: #7c9cff;
+  background: rgba(124,156,255,0.1);
+}
+
+/* ── PROGRESS ── */
+.progress-wrap { margin-bottom: 2rem; }
+.axis-pills {
+  display: flex; gap: 6px; margin-bottom: 10px;
+}
+.pill {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+  transition: opacity 0.4s;
+  opacity: 0.3;
+}
+.pill.active { opacity: 1; }
+.pill.done   { opacity: 0.55; }
+.pill-1 { color: #7c9cff; border-color: #7c9cff; }
+.pill-2 { color: #a78bfa; border-color: #a78bfa; }
+.pill-3 { color: #34d399; border-color: #34d399; }
+.prog-track {
+  height: 2px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ── START ── */
+.start-eyebrow {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7c9cff;
+  margin-bottom: 1.2rem;
+}
+.start-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem;
+  font-weight: 300;
+  line-height: 1.25;
+  color: #e8e6e0;
+  margin-bottom: 1.2rem;
+}
+.start-body {
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: rgba(232,230,224,0.55);
+  margin-bottom: 2.4rem;
+  white-space: pre-line;
+}
+.dots {
+  display: flex; gap: 8px; margin-bottom: 2.4rem;
+}
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+.dot-1 { background: #7c9cff; }
+.dot-2 { background: #a78bfa; animation-delay: 0.3s; }
+.dot-3 { background: #34d399; animation-delay: 0.6s; }
+@keyframes pulse {
+  0%,100% { opacity: 0.3; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.35); }
+}
+
+/* ── NODE TEXT ── */
+.node-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.55rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: #e8e6e0;
+  margin-bottom: 1.8rem;
+  white-space: pre-line;
+  animation: fadeUp 0.45s cubic-bezier(0.16,1,0.3,1) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── OPTIONS ── */
+.options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1rem; }
+.opt {
+  position: relative;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 13px;
+  padding: 0.9rem 1.15rem;
+  color: #e8e6e0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.93rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16,1,0.3,1);
+  overflow: hidden;
+  animation: fadeUp 0.45s cubic-bezier(0.16,1,0.3,1) both;
+}
+.opt:nth-child(1) { animation-delay: 0.04s; }
+.opt:nth-child(2) { animation-delay: 0.09s; }
+.opt:nth-child(3) { animation-delay: 0.14s; }
+.opt:nth-child(4) { animation-delay: 0.19s; }
+.opt:hover {
+  border-color: rgba(124,156,255,0.45);
+  background: rgba(124,156,255,0.07);
+  transform: translateX(6px);
+}
+.opt.selected {
+  border-color: #7c9cff;
+  background: rgba(124,156,255,0.12);
+  transform: translateX(6px);
+}
+
+/* ── REFLECTION ── */
+.refl-box {
+  position: relative;
+  border-radius: 15px;
+  padding: 1.7rem 1.9rem 1.7rem 2.1rem;
+  margin-bottom: 1.8rem;
+  background: rgba(124,156,255,0.06);
+  border: 1px solid rgba(124,156,255,0.18);
+  overflow: hidden;
+  animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+.refl-box::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, #7c9cff, #a78bfa);
+  border-radius: 3px 0 0 3px;
+}
+.refl-box::after {
+  content: '"';
+  position: absolute;
+  top: -15px; right: 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 7rem;
+  color: rgba(124,156,255,0.07);
+  line-height: 1;
+  pointer-events: none;
+}
+.refl-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.82;
+  color: #e8e6e0;
+  white-space: pre-line;
+  position: relative; z-index: 1;
+}
+
+/* ── BRIDGE ── */
+.bridge-wrap {
+  text-align: center;
+  padding: 0.5rem 0 1.8rem;
+  animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+.bridge-line {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 1.4rem;
+}
+.bridge-line::before,.bridge-line::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+}
+.bridge-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.35rem;
+  font-weight: 300;
+  line-height: 1.72;
+  color: #e8e6e0;
+  white-space: pre-line;
+  margin-bottom: 1.8rem;
+}
+
+/* ── SUMMARY ── */
+.summ-label {
+  font-size: 0.62rem; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: #f0c060; margin-bottom: 1.1rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.summ-label::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(240,192,96,0.3), transparent);
+}
+.summ-box {
+  background: rgba(52,211,153,0.05);
+  border: 1px solid rgba(52,211,153,0.18);
+  border-radius: 15px;
+  padding: 1.7rem 1.9rem 1.7rem 2.1rem;
+  margin-bottom: 1.6rem;
+  white-space: pre-line;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem; font-weight: 300; line-height: 1.85;
+  color: #e8e6e0;
+  position: relative; overflow: hidden;
+  animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+.summ-box::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, #34d399, #a78bfa);
+  border-radius: 3px 0 0 3px;
+}
+.axis-cards {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 9px; margin-bottom: 1.8rem;
+}
+.ax-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 0.9rem 0.7rem;
+  text-align: center;
+  animation: fadeUp 0.5s cubic-bezier(0.16,1,0.3,1) both;
+}
+.ax-card:nth-child(1){ animation-delay:0.1s; border-color:rgba(124,156,255,0.2); }
+.ax-card:nth-child(2){ animation-delay:0.2s; border-color:rgba(167,139,250,0.2); }
+.ax-card:nth-child(3){ animation-delay:0.3s; border-color:rgba(52,211,153,0.2); }
+.ax-label {
+  font-size: 0.58rem; font-weight: 500;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  color: rgba(232,230,224,0.45); margin-bottom: 5px;
+}
+.ax-val {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem; font-weight: 600;
+}
+.ax-card:nth-child(1) .ax-val { color: #7c9cff; }
+.ax-card:nth-child(2) .ax-val { color: #a78bfa; }
+.ax-card:nth-child(3) .ax-val { color: #34d399; }
+
+/* ── END ── */
+.end-wrap {
+  text-align: center; padding: 2rem 0;
+  animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
+}
+.end-moon {
+  font-size: 3.5rem; display: block; margin-bottom: 1rem;
+  animation: moonFloat 3s ease-in-out infinite;
+}
+@keyframes moonFloat {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.end-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem; font-weight: 300; color: #e8e6e0; margin-bottom: 0.4rem;
+}
+.end-sub { font-size: 0.88rem; color: rgba(232,230,224,0.45); }
+
+/* ── BUTTONS ── */
+.btn {
+  border: none; border-radius: 13px;
+  padding: 0.85rem 1.8rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.93rem; font-weight: 500;
+  cursor: pointer; display: inline-flex;
+  align-items: center; gap: 7px;
+  transition: all 0.22s cubic-bezier(0.16,1,0.3,1);
+  animation: fadeUp 0.45s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: 0.15s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #7c9cff, #a78bfa);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(124,156,255,0.28);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(124,156,255,0.4);
+}
+.btn-secondary {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: #e8e6e0;
+}
+.btn-secondary:hover {
+  border-color: #7c9cff; color: #7c9cff;
+  background: rgba(124,156,255,0.08);
+}
+.btn-green {
+  background: linear-gradient(135deg, #34d399, #059669);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(52,211,153,0.28);
+}
+.btn-green:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(52,211,153,0.4);
+}
+.btn-center { display: flex; justify-content: center; }
+
+@media(max-width:580px){
+  .card { padding: 2rem 1.4rem; }
+  .start-title { font-size: 1.9rem; }
+  .node-text { font-size: 1.25rem; }
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="app">
+  <div class="card" id="main-card">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">🌿</div>
+        <span class="logo-text">Daily Reflection</span>
+      </div>
+      <button class="reset-btn" onclick="resetAll()" title="Start over">↺</button>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════
+// TREE DATA
+// ══════════════════════════
+const NODES_ARR = [{"id":"START","type":"start","text":"Good evening.\n\nYou showed up today — that already counts for something.\n\nThis is your space. No right answers. No judgment. Just a few honest questions about how you moved through your day.","options":[],"target":"A1_OPEN","signal":null},{"id":"A1_OPEN","type":"question","text":"Let's start simple.\n\nDescribe today in one word.","options":["Productive","Tough","Mixed","Frustrating"],"target":"A1_D1","signal":null},{"id":"A1_D1","type":"decision","text":"","options":["answer=Productive|Mixed:A1_Q_HIGH","answer=Tough|Frustrating:A1_Q_LOW"],"target":null,"signal":null},{"id":"A1_Q_HIGH","type":"question","text":"You said '{A1_OPEN.answer}' — good.\n\nWhen something went well today, what was behind it?","options":["I had prepared well in advance","I adapted quickly in the moment","The team came through for me","Honestly, I got lucky"],"target":"A1_D2","signal":null},{"id":"A1_Q_LOW","type":"question","text":"You said '{A1_OPEN.answer}' — tough days are real.\n\nWhen things went wrong, what was your first instinct?","options":["I asked myself what I could control","I felt frustrated with people around me","I pushed through it alone","I waited for someone else to fix it"],"target":"A1_D2B","signal":null},{"id":"A1_D2","type":"decision","text":"","options":["answer=I had prepared well in advance|I adapted quickly in the moment:A1_Q2_INT","answer=The team came through for me|Honestly, I got lucky:A1_Q2_EXT"],"target":null,"signal":null},{"id":"A1_D2B","type":"decision","text":"","options":["answer=I asked myself what I could control|I pushed through it alone:A1_Q2_INT","answer=I felt frustrated with people around me|I waited for someone else to fix it:A1_Q2_EXT"],"target":null,"signal":null},{"id":"A1_Q2_INT","type":"question","text":"There was a moment today when you felt stuck.\n\nWhat did you do?","options":["I found a different approach","I asked someone for help","I waited for the situation to change","I moved past it without really addressing it"],"target":"A1_D3","signal":"axis1:internal"},{"id":"A1_Q2_EXT","type":"question","text":"There was a moment today when you felt stuck.\n\nWhat did you do?","options":["I found a different approach","I asked someone for help","I waited for the situation to change","I moved past it without really addressing it"],"target":"A1_D3","signal":"axis1:external"},{"id":"A1_D3","type":"decision","text":"","options":["answer=I found a different approach|I asked someone for help:A1_R_INT","answer=I waited for the situation to change|I moved past it without really addressing it:A1_R_EXT"],"target":null,"signal":null},{"id":"A1_R_INT","type":"reflection","text":"Notice this:\n\nYou made a choice today — deliberately.\n\nHowever the day felt, you kept your hand in it. You looked for what you could move, not just what was moving you.\n\nThat's agency. It's a skill — and you're using it.","options":[],"target":"BRIDGE_1_2","signal":"axis1:internal"},{"id":"A1_R_EXT","type":"reflection","text":"A hard day pulls attention outward — toward what others did, what circumstances allowed.\n\nThat's understandable. But somewhere in today, you made a call. One moment — maybe small — where your hand was in it.\n\nWhat was that moment? Worth sitting with before tomorrow.","options":[],"target":"BRIDGE_1_2","signal":"axis1:external"},{"id":"BRIDGE_1_2","type":"bridge","text":"You've looked at how you moved through today.\n\nNow let's shift the lens — from how you handled things, to what you gave.","options":[],"target":"A2_OPEN","signal":null},{"id":"A2_OPEN","type":"question","text":"Think of one interaction you had today.\n\nWhat was your focus in that moment?","options":["I helped someone with something outside my responsibility","I felt my work wasn't being noticed","I did something extra without being asked","I felt others weren't pulling their weight"],"target":"A2_D1","signal":null},{"id":"A2_D1","type":"decision","text":"","options":["answer=I helped someone with something outside my responsibility|I did something extra without being asked:A2_Q2_CONTRIB","answer=I felt my work wasn't being noticed|I felt others weren't pulling their weight:A2_Q2_ENTIT"],"target":null,"signal":null},{"id":"A2_Q2_CONTRIB","type":"question","text":"What was your first thought at the end of the day?","options":["I moved the team forward today","Who got credit for what I did?","Did anything I did actually matter to someone?","I didn't get the resources I needed"],"target":"A2_D2","signal":"axis2:contribution"},{"id":"A2_Q2_ENTIT","type":"question","text":"What was your first thought at the end of the day?","options":["I moved the team forward today","Who got credit for what I did?","Did anything I did actually matter to someone?","I didn't get the resources I needed"],"target":"A2_D2","signal":"axis2:entitlement"},{"id":"A2_D2","type":"decision","text":"","options":["answer=I moved the team forward today|Did anything I did actually matter to someone?:A2_Q3_CONTRIB","answer=Who got credit for what I did?|I didn't get the resources I needed:A2_Q3_ENTIT"],"target":null,"signal":null},{"id":"A2_Q3_CONTRIB","type":"question","text":"If one thing you did today was quietly erased from history —\n\nWho would feel it?","options":["A teammate — their work depended on mine","Just me — my own progress would stall","A customer or end user — they wouldn't get the value","Honestly, probably no one"],"target":"A2_D3","signal":"axis2:contribution"},{"id":"A2_Q3_ENTIT","type":"question","text":"If one thing you did today was quietly erased from history —\n\nWho would feel it?","options":["A teammate — their work depended on mine","Just me — my own progress would stall","A customer or end user — they wouldn't get the value","Honestly, probably no one"],"target":"A2_D3","signal":"axis2:entitlement"},{"id":"A2_D3","type":"decision","text":"","options":["answer=A teammate — their work depended on mine|A customer or end user — they wouldn't get the value:A2_R_CONTRIB","answer=Just me — my own progress would stall|Honestly, probably no one:A2_R_ENTIT"],"target":null,"signal":null},{"id":"A2_R_CONTRIB","type":"reflection","text":"Your work today wasn't just yours.\n\nWhen someone thinks 'someone else will feel this' — that's contribution. It comes before recognition. It doesn't wait for applause.\n\nThat orientation is what actually moves teams forward.","options":[],"target":"BRIDGE_2_3","signal":"axis2:contribution"},{"id":"A2_R_ENTIT","type":"reflection","text":"Today's focus was turned inward — credit, recognition, fairness.\n\nThose feelings are valid. But notice: when we spend energy counting what we're owed, we often miss what we could give.\n\nTomorrow, try a small experiment: give first, then see what comes back.","options":[],"target":"BRIDGE_2_3","signal":"axis2:entitlement"},{"id":"BRIDGE_2_3","type":"bridge","text":"You've looked at what you gave today.\n\nOne last lens — and it's the widest one.\n\nWas today's story only about you?","options":[],"target":"A3_OPEN","signal":null},{"id":"A3_OPEN","type":"question","text":"Think about today's biggest challenge.\n\nWho else was in the picture?","options":["Just me — it was my problem to solve","My whole team — we were all affected","A specific colleague who had it harder than me","The customer or end user we're ultimately serving"],"target":"A3_D1","signal":null},{"id":"A3_D1","type":"decision","text":"","options":["answer=Just me — it was my problem to solve:A3_Q2_SELF","answer=My whole team — we were all affected|A specific colleague who had it harder than me|The customer or end user we're ultimately serving:A3_Q2_OTHER"],"target":null,"signal":null},{"id":"A3_Q2_SELF","type":"question","text":"Did you think about a colleague today?","options":["Not really — I was focused on my own work","I thought about how they could help me","I noticed they were struggling with something","I wondered what I could do to make their day easier"],"target":"A3_D2","signal":"axis3:self"},{"id":"A3_Q2_OTHER","type":"question","text":"Did you think about a colleague today?","options":["Not really — I was focused on my own work","I thought about how they could help me","I noticed they were struggling with something","I wondered what I could do to make their day easier"],"target":"A3_D2","signal":"axis3:others"},{"id":"A3_D2","type":"decision","text":"","options":["answer=I noticed they were struggling with something|I wondered what I could do to make their day easier:A3_Q3_OTHER","answer=Not really — I was focused on my own work|I thought about how they could help me:A3_Q3_SELF"],"target":null,"signal":null},{"id":"A3_Q3_SELF","type":"question","text":"What is one intention you're carrying into tomorrow?","options":["Do my own work better","Actively help one specific teammate","Do something that goes beyond my job description","Stay focused on my personal targets"],"target":"A3_D3","signal":"axis3:self"},{"id":"A3_Q3_OTHER","type":"question","text":"What is one intention you're carrying into tomorrow?","options":["Do my own work better","Actively help one specific teammate","Do something that goes beyond my job description","Stay focused on my personal targets"],"target":"A3_D3","signal":"axis3:others"},{"id":"A3_D3","type":"decision","text":"","options":["answer=Actively help one specific teammate|Do something that goes beyond my job description:A3_R_OTHER","answer=Do my own work better|Stay focused on my personal targets:A3_R_SELF"],"target":null,"signal":null},{"id":"A3_R_OTHER","type":"reflection","text":"That wider lens — it doesn't come naturally to everyone.\n\nWhen you look beyond your own bubble — a colleague, a team, a user — something shifts. Your work stops being just your work. It becomes part of something larger.\n\nThat realization doesn't eliminate problems. It gives them meaning.","options":[],"target":"SUMMARY","signal":"axis3:others"},{"id":"A3_R_SELF","type":"reflection","text":"Today's focus stayed close — your work, your challenges, your story.\n\nSometimes that's necessary. But notice: when we live entirely inside our own narrative, it gets heavy fast.\n\nTomorrow — look up once. See what someone else is carrying. A little perspective goes a long way.","options":[],"target":"SUMMARY","signal":"axis3:self"},{"id":"SUMMARY","type":"summary","text":"Today was '{A1_OPEN.answer}' — your words.\n\nAgency: You approached today with a {axis1.dominant} orientation.\nContribution: Your focus leaned toward {axis2.dominant}.\nRadius: Your awareness today was {axis3.dominant}.\n\n{summary_reflection}\n\nOne day. Tomorrow is a new one.","options":[],"target":"END","signal":null},{"id":"END","type":"end","text":"Get some rest.\n\nSee you tomorrow. 🌙","options":[],"target":null,"signal":null}];
+
+const SR = {"internal_contribution_others":"Today you were close to your best self. Agency, giving, and awareness of others — these three together are rare. Take note of what made that possible.","internal_contribution_self":"You had both agency and a giving orientation today — your focus just stayed a little close to home. Tomorrow, point that same energy outward.","internal_entitlement_others":"An interesting combination — you saw others clearly, but also kept score. Both can coexist. Awareness is the first step.","internal_entitlement_self":"Your agency was clear today. Now use it not just for yourself — point it toward the team. That's where real growth happens.","external_contribution_others":"The day pushed you around — and yet you still gave, and still saw others. That's not weakness. That's quiet strength.","external_contribution_self":"Today was hard. You still contributed. Give yourself credit — and tomorrow, look for the one moment where your hand was in it.","external_entitlement_others":"A heavy day — from outside and inside. But you noticed others. That instinct matters. Let it grow.","external_entitlement_self":"Everything today felt personal — what happened, what didn't. That's human. But one question for tomorrow: what was one small choice that was entirely yours?"};
+
+const NODES = {};
+NODES_ARR.forEach(n => NODES[n.id] = n);
+
+// ══════════════════════════
+// STATE
+// ══════════════════════════
+let S = {
+  cur: 'START', answers: {}, history: [], done: false,
+  sig: { axis1:{internal:0,external:0}, axis2:{contribution:0,entitlement:0}, axis3:{self:0,others:0} }
+};
+
+function resetAll() {
+  S = { cur:'START', answers:{}, history:[], done:false,
+        sig:{axis1:{internal:0,external:0},axis2:{contribution:0,entitlement:0},axis3:{self:0,others:0}} };
+  render();
+}
+
+// ══════════════════════════
+// LOGIC
+// ══════════════════════════
+function interp(text) {
+  text = text.replace(/\{(\w+)\.answer\}/g, (_,id) => S.answers[id]||'...');
+  ['axis1','axis2','axis3'].forEach(ax => {
+    const dom = Object.entries(S.sig[ax]).sort((a,b)=>b[1]-a[1])[0][0];
+    text = text.replace(new RegExp(`\\{${ax}\\.dominant\\}`,'g'), dom);
+  });
+  if (text.includes('{summary_reflection}')) {
+    const dom = ax => Object.entries(S.sig[ax]).sort((a,b)=>b[1]-a[1])[0][0];
+    const key = `${dom('axis1')}_${dom('axis2')}_${dom('axis3')}`;
+    text = text.replace('{summary_reflection}', SR[key]||'');
+  }
+  return text;
+}
+
+function recSig(sig) {
+  if (!sig) return;
+  const [ax,pole] = sig.split(':');
+  if (S.sig[ax] && S.sig[ax][pole]!==undefined) S.sig[ax][pole]++;
+}
+
+function resolveDecision(node) {
+  for (let i = S.history.length-1; i >= 0; i--) {
+    const ans = S.answers[S.history[i]];
+    if (!ans) continue;
+    for (const rule of node.options) {
+      const lc = rule.lastIndexOf(':');
+      if (lc===-1) continue;
+      const cond = rule.slice(0,lc), target = rule.slice(lc+1).trim();
+      if (cond.startsWith('answer=')) {
+        const allowed = cond.slice(7).split('|').map(s=>s.trim());
+        if (allowed.includes(ans)) return target;
+      }
+    }
+    break;
+  }
+  const f = node.options[0]; const lc = f.lastIndexOf(':');
+  return lc!==-1 ? f.slice(lc+1).trim() : null;
+}
+
+function advance(answer=null) {
+  const node = NODES[S.cur];
+  if (node.type==='question' && answer) S.answers[node.id] = answer;
+  if (node.signal) recSig(node.signal);
+  S.history.push(node.id);
+  let next = node.type==='decision' ? resolveDecision(node) : (node.target||null);
+  if (!next) { S.done=true; return; }
+  S.cur = next;
+  let safety=0;
+  while (NODES[S.cur]?.type==='decision' && safety++<10) {
+    const d=NODES[S.cur]; S.history.push(d.id);
+    const r=resolveDecision(d);
+    if (r && NODES[r]) S.cur=r; else { S.done=true; return; }
+  }
+}
+
+// ══════════════════════════
+// PROGRESS
+// ══════════════════════════
+function progHTML() {
+  const n = Object.keys(S.answers).length;
+  if (n===0) return '';
+  const pct = Math.min(n/9,1)*100;
+  const ax = n<3?1:n<6?2:3;
+  const grad = ax===1?'#7c9cff,#a78bfa':ax===2?'#a78bfa,#34d399':'#34d399,#059669';
+  const pills = ['Agency','Contribution','Radius'].map((l,i)=>{
+    const a=i+1; const cls=a===ax?'active':a<ax?'done':'';
+    return `<span class="pill pill-${a} ${cls}">${l}</span>`;
+  }).join('');
+  return `<div class="progress-wrap">
+    <div class="axis-pills">${pills}</div>
+    <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,${grad})"></div></div>
+  </div>`;
+}
+
+// ══════════════════════════
+// RENDER
+// ══════════════════════════
+function cap(s){ return s?s[0].toUpperCase()+s.slice(1):s; }
+
+function render() {
+  const el = document.getElementById('content');
+  if (!el) return;
+
+  if (S.done) {
+    el.innerHTML = `<div class="end-wrap">
+      <span class="end-moon">🌙</span>
+      <div class="end-title">Session complete.</div>
+      <div class="end-sub">Rest well. See you tomorrow.</div>
+    </div>`; return;
+  }
+
+  const node = NODES[S.cur];
+  if (!node) { el.innerHTML='<p style="color:#f87171">Error: node not found</p>'; return; }
+
+  // Auto-handle decision nodes
+  if (node.type==='decision') { advance(); render(); return; }
+
+  const txt = interp(node.text);
+  let html = '';
+
+  if (node.type==='start') {
+    const parts = txt.split('\n\n');
+    html = `<div>
+      <div class="start-eyebrow">End of day · Reflection</div>
+      <div class="start-title">${parts[0]||''}</div>
+      <div class="start-body">${parts.slice(1).join('\n\n')}</div>
+      <div class="dots"><div class="dot dot-1"></div><div class="dot dot-2"></div><div class="dot dot-3"></div></div>
+      <button class="btn btn-primary" onclick="go()">Begin reflection &nbsp;→</button>
+    </div>`;
+  }
+
+  else if (node.type==='question') {
+    const opts = node.options.map(o =>
+      `<button class="opt" onclick="pick(this,'${o.replace(/'/g,"\\'")}')">${o}</button>`
+    ).join('');
+    html = `${progHTML()}<div class="node-text">${txt}</div><div class="options">${opts}</div>`;
+  }
+
+  else if (node.type==='reflection') {
+    html = `<div class="refl-box"><div class="refl-text">${txt}</div></div>
+      <button class="btn btn-secondary" onclick="go()">Continue &nbsp;→</button>`;
+  }
+
+  else if (node.type==='bridge') {
+    html = `<div class="bridge-wrap">
+      <div class="bridge-line"><span>✦</span></div>
+      <div class="bridge-text">${txt}</div>
+    </div>
+    <div class="btn-center"><button class="btn btn-primary" onclick="go()">Continue &nbsp;→</button></div>`;
+  }
+
+  else if (node.type==='summary') {
+    const dom = ax => cap(Object.entries(S.sig[ax]).sort((a,b)=>b[1]-a[1])[0][0]);
+    html = `<div>
+      <div class="summ-label">Your reflection for today</div>
+      <div class="summ-box">${txt}</div>
+      <div class="axis-cards">
+        <div class="ax-card"><div class="ax-label">Agency</div><div class="ax-val">${dom('axis1')}</div></div>
+        <div class="ax-card"><div class="ax-label">Contribution</div><div class="ax-val">${dom('axis2')}</div></div>
+        <div class="ax-card"><div class="ax-label">Radius</div><div class="ax-val">${dom('axis3')}</div></div>
+      </div>
+      <div class="btn-center"><button class="btn btn-green" onclick="go()">Close session &nbsp;🌙</button></div>
+    </div>`;
+  }
+
+  else if (node.type==='end') {
+    S.done=true;
+    el.innerHTML=`<div class="end-wrap">
+      <span class="end-moon">🌙</span>
+      <div class="end-title">Session complete.</div>
+      <div class="end-sub">Rest well. See you tomorrow.</div>
+    </div>`; return;
+  }
+
+  el.innerHTML = html;
+}
+
+function go() { advance(); render(); }
+function pick(btn, opt) {
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(()=>{ advance(opt); render(); }, 260);
+}
+
+// ══════════════════════════
+// ANIMATED BACKGROUND
+// ══════════════════════════
+(function(){
+  const cv = document.getElementById('bg-canvas');
+  const cx = cv.getContext('2d');
+  let W,H;
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+
+  const COLS=[[124,156,255],[167,139,250],[52,211,153],[240,192,96]];
+  const orbs = Array.from({length:16},(_,i)=>({
+    x:Math.random()*1920, y:Math.random()*1080,
+    r:100+Math.random()*220, vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35,
+    a:0.035+Math.random()*.045, c:COLS[i%4],
+    ph:Math.random()*Math.PI*2, sp:.4+Math.random()*.5
+  }));
+  const pts = Array.from({length:35},()=>({
+    x:Math.random()*1920, y:Math.random()*1080,
+    r:.6+Math.random()*1.4, vy:-.2-Math.random()*.35,
+    a:.1+Math.random()*.25, c:COLS[Math.floor(Math.random()*4)]
+  }));
+
+  let t=0;
+  function loop(){
+    t+=.007; cx.clearRect(0,0,W,H);
+    // subtle grid
+    cx.strokeStyle='rgba(255,255,255,0.012)'; cx.lineWidth=1;
+    for(let x=0;x<W;x+=90){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke();}
+    for(let y=0;y<H;y+=90){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
+    // orbs
+    orbs.forEach(o=>{
+      o.x+=o.vx; o.y+=o.vy;
+      if(o.x<-o.r)o.x=W+o.r; if(o.x>W+o.r)o.x=-o.r;
+      if(o.y<-o.r)o.y=H+o.r; if(o.y>H+o.r)o.y=-o.r;
+      const pulse=1+.1*Math.sin(t*o.sp+o.ph);
+      const r=o.r*pulse;
+      const g=cx.createRadialGradient(o.x,o.y,0,o.x,o.y,r);
+      g.addColorStop(0,`rgba(${o.c[0]},${o.c[1]},${o.c[2]},${o.a})`);
+      g.addColorStop(1,`rgba(${o.c[0]},${o.c[1]},${o.c[2]},0)`);
+      cx.beginPath(); cx.arc(o.x,o.y,r,0,Math.PI*2);
+      cx.fillStyle=g; cx.fill();
+    });
+    // particles
+    pts.forEach(p=>{
+      p.y+=p.vy; if(p.y<-5){p.y=H+5;p.x=Math.random()*W;}
+      cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      cx.fillStyle=`rgba(${p.c[0]},${p.c[1]},${p.c[2]},${p.a})`; cx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // 3D tilt
+  const card = document.getElementById('main-card');
+  let tiltOn = false;
+  document.addEventListener('mousemove', e=>{
+    if(!tiltOn){card.style.transition='transform 0.1s'; tiltOn=true;}
+    const r=card.getBoundingClientRect();
+    const dx=(e.clientX-(r.left+r.width/2))/(W/2);
+    const dy=(e.clientY-(r.top+r.height/2))/(H/2);
+    card.style.transform=`perspective(1100px) rotateX(${dy*-5}deg) rotateY(${dx*5}deg)`;
+  });
+  document.addEventListener('mouseleave',()=>{
+    card.style.transition='transform 0.7s cubic-bezier(0.16,1,0.3,1)';
+    card.style.transform='perspective(1100px) rotateX(0deg) rotateY(0deg)';
+    tiltOn=false;
+  });
+})();
+
+// INIT
+render();
+</script>
+</body>
+</html>

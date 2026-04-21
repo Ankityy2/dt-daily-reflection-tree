@@ -1,0 +1,158 @@
+{
+  "startNode": "START",
+  "nodes": [
+    {
+      "id": "START",
+      "type": "start",
+      "text": "Good evening. Let's reflect on your day.",
+      "next": "Q1"
+    },
+
+    {
+      "id": "Q1",
+      "type": "question",
+      "axis": "axis1",
+      "text": "When something went wrong today, what was your first reaction?",
+      "options": [
+        { "label": "Think what I could control", "next": "R1", "signal": "internal" },
+        { "label": "Blame the situation", "next": "R2", "signal": "external" },
+        { "label": "Wait for others", "next": "R2", "signal": "external" },
+        { "label": "Adapt quickly", "next": "R1", "signal": "internal" }
+      ]
+    },
+
+    {
+      "id": "R1",
+      "type": "reflection",
+      "text": "You noticed your own role in the outcome. That is agency.",
+      "next": "Q2"
+    },
+
+    {
+      "id": "R2",
+      "type": "reflection",
+      "text": "Hard days pull attention outward. Still, some choices were yours.",
+      "next": "Q2"
+    },
+
+    {
+      "id": "Q2",
+      "type": "question",
+      "axis": "axis1",
+      "text": "How much influence did you have on your day?",
+      "options": [
+        { "label": "A lot", "next": "B1", "signal": "internal" },
+        { "label": "Some", "next": "B1", "signal": "internal" },
+        { "label": "Very little", "next": "B1", "signal": "external" },
+        { "label": "None", "next": "B1", "signal": "external" }
+      ]
+    },
+
+    {
+      "id": "B1",
+      "type": "bridge",
+      "text": "Now let's shift from control to contribution.",
+      "next": "Q3"
+    },
+
+    {
+      "id": "Q3",
+      "type": "question",
+      "axis": "axis2",
+      "text": "Which moment best describes today?",
+      "options": [
+        { "label": "I helped someone", "next": "R3", "signal": "contribution" },
+        { "label": "I taught someone", "next": "R3", "signal": "contribution" },
+        { "label": "I deserved more credit", "next": "R4", "signal": "entitlement" },
+        { "label": "Others disappointed me", "next": "R4", "signal": "entitlement" }
+      ]
+    },
+
+    {
+      "id": "R3",
+      "type": "reflection",
+      "text": "Contribution often matters more than recognition.",
+      "next": "Q4"
+    },
+
+    {
+      "id": "R4",
+      "type": "reflection",
+      "text": "Recognition matters, but contribution is the part you control.",
+      "next": "Q4"
+    },
+
+    {
+      "id": "Q4",
+      "type": "question",
+      "axis": "axis2",
+      "text": "In interactions today, what did you mostly bring?",
+      "options": [
+        { "label": "Support", "next": "B2", "signal": "contribution" },
+        { "label": "Effort", "next": "B2", "signal": "contribution" },
+        { "label": "Expectation", "next": "B2", "signal": "entitlement" },
+        { "label": "Complaint", "next": "B2", "signal": "entitlement" }
+      ]
+    },
+
+    {
+      "id": "B2",
+      "type": "bridge",
+      "text": "Now let's widen the lens beyond yourself.",
+      "next": "Q5"
+    },
+
+    {
+      "id": "Q5",
+      "type": "question",
+      "axis": "axis3",
+      "text": "When thinking of today's biggest challenge, who comes to mind?",
+      "options": [
+        { "label": "Only me", "next": "R5", "signal": "self" },
+        { "label": "My team", "next": "R6", "signal": "others" },
+        { "label": "A struggling colleague", "next": "R6", "signal": "others" },
+        { "label": "The customer", "next": "R6", "signal": "others" }
+      ]
+    },
+
+    {
+      "id": "R5",
+      "type": "reflection",
+      "text": "Stress narrows attention. Looking outward can reduce pressure.",
+      "next": "Q6"
+    },
+
+    {
+      "id": "R6",
+      "type": "reflection",
+      "text": "You naturally included others in your frame today.",
+      "next": "Q6"
+    },
+
+    {
+      "id": "Q6",
+      "type": "question",
+      "axis": "axis3",
+      "text": "What felt most meaningful today?",
+      "options": [
+        { "label": "Finishing my tasks", "next": "SUMMARY", "signal": "self" },
+        { "label": "Helping the team win", "next": "SUMMARY", "signal": "others" },
+        { "label": "Making work easier for others", "next": "SUMMARY", "signal": "others" },
+        { "label": "Protecting my time", "next": "SUMMARY", "signal": "self" }
+      ]
+    },
+
+    {
+      "id": "SUMMARY",
+      "type": "summary",
+      "text": "Today you showed patterns of agency, contribution, and awareness. Small repeated choices shape better days.",
+      "next": "END"
+    },
+
+    {
+      "id": "END",
+      "type": "end",
+      "text": "See you tomorrow."
+    }
+  ]
+}
